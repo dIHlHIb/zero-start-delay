@@ -52,6 +52,37 @@ The default run prints the four rows and checks 48 upper-bound constructions at 
 
 The run also tests 1,000 sampled short filters at orders 2 through 5. Repeats are possible. It builds an input, removes ties and replays it with both fixed tie conventions using exact fractions. Separate safe order-two examples exercise all six tests and their summed inequality, and other examples illustrate safety beyond the absolute-sum condition. Finite checks cannot establish the general theorem.
 
-[Core.lean](Core.lean) checks four finite steps in Lean 4.19.0 with the standard library. Run `lean Core.lean`. On integer scales (hence for rationals after clearing denominators) it proves the one-step interval claim, the six-term deficit estimate, cancellation in the summed bounds and the final elimination of the negative mass. It assumes the displayed input inequalities of each lemma. A full formalization is beyond a one-hour effort without Mathlib. The real trajectory construction, limit argument and polynomial estimates remain paper proofs.
+## What Lean checks
+
+Run `lean -j1 Core.lean && lean -j1 Trajectory.lean` with Lean 4.19.0 and Std.
+
+[Trajectory.lean](Trajectory.lean) starts with the propositions
+`TrajectoryStatement` and `OrderTwoStatement`. The scalar hypotheses
+in `Laws` are elementary ordered-ring and absolute-value properties
+satisfied by the reals. Supply p = 1−e, a = 1−2e and b = 1+e to
+`Peak`. A history lists the newest error first. The feedback sum stops
+at the beginning of that list, implementing the zero start.
+
+* `trajectories` proves safety at every horizon for H = Σ|h[j]| ≤ b.
+  Conversely, safety for L+1 samples implies aH ≤ b. The proof builds
+  a path with errors aligned to each tap. At each step it can force an
+  error ≥ a or ≤ −a using inputs away from comparator ties.
+  Both choices of the bit at zero are covered.
+* For any test vector P bounded by one on the delays, if
+  a Σh[j]P[j] > b, a legal input overloads within L+1 samples.
+  For a reproduced polynomial the sum is P(0). This test alone gives
+  a weaker lower bound than the six-sample argument in [PROOF.md](PROOF.md).
+* `orderTwo` constructs taps 1+u and −u at 1 and N+1 with zeros between
+  them. For N ≥ 1, u = 1/N and 2u ≤ e, Lean proves reproduction of
+  every affine polynomial and safety for all horizons.
+
+[Core.lean](Core.lean) checks the original integer interval, deficit,
+aggregation and elimination lemmas after clearing denominators. Each
+lemma takes its displayed input inequalities as hypotheses.
+The second path, its six-sample comparison for real trajectories,
+the endpoint argument, Chebyshev estimates and the rounded interpolation
+construction for arbitrary order remain paper proofs. In particular the
+uniform asymptotic and the full L+7 overload claim remain open in Lean.
+These additions are AI-generated with no human review.
 
 Code is MIT licensed. Text is CC BY 4.0. See [LICENSE](LICENSE).
